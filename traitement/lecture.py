@@ -50,3 +50,23 @@ def supprimer_doublons(df):
  df["reference"] = df["reference"].str.strip().str.upper()
  df = df.drop_duplicates(subset="reference", keep="first").copy()
  return df, avant - len(df)
+
+def normaliser_texte(df):
+    for colonne in COLONNES:
+        df[colonne] = df[colonne].str.strip()
+    df["client"] = df["client"].str.title()
+    df["ville"] = df["ville"].str.title()
+    return df
+
+
+def code_postal_valide(code_postal):
+    if len(code_postal) != 5 or not code_postal.isdigit():
+        return False
+    return True
+
+
+def filtrer_codes_postaux(df):
+    avant = len(df)
+    masque_valide = df["code_postal"].apply(code_postal_valide)
+    df = df.loc[masque_valide].copy()
+    return df, avant - len(df)
